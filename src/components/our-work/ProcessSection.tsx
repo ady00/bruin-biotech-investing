@@ -20,7 +20,7 @@ export function ProcessSection() {
           transition={{ duration: 0.6 }}
           className="text-center mb-12"
         >
-          <h2 className="font-heading text-3xl sm:text-4xl font-bold mb-4">
+          <h2 className="font-heading text-3xl sm:text-4xl mb-4">
             Our Research Process
           </h2>
           <p className="text-[var(--muted)] max-w-2xl mx-auto">
@@ -38,10 +38,10 @@ export function ProcessSection() {
               transition={{ duration: 0.5, delay: index * 0.1 }}
               className="text-center"
             >
-              <div className="text-5xl font-heading font-bold gradient-text mb-4">
+              <div className="text-5xl font-heading gradient-text mb-4">
                 {item.step}
               </div>
-              <h3 className="font-heading font-semibold text-lg mb-2">
+              <h3 className="font-heading text-lg mb-2">
                 {item.title}
               </h3>
               <p className="text-[var(--muted)] text-sm">

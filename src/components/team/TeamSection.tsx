@@ -43,7 +43,7 @@ function MemberCard({ member }: { member: TeamMember }) {
         </div>
       </div>
 
-      <h3 className="font-heading font-semibold text-lg">{member.name}</h3>
+      <h3 className="font-heading text-lg">{member.name}</h3>
       <p className="text-[var(--color-primary)] text-sm font-medium">
         {member.position}
       </p>
@@ -96,7 +96,7 @@ export function TeamSection({
           animate={isInView ? 'visible' : 'hidden'}
         >
           <motion.div variants={itemVariants} className="text-center mb-12">
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold">
+            <h2 className="font-heading text-3xl sm:text-4xl">
               {title}
             </h2>
           </motion.div>

@@ -17,7 +17,7 @@ export function PlacementsSection({
   const [selectedYear, setSelectedYear] = useState(availableYears[0] || '2026');
 
   return (
-    <section className="py-16" ref={ref}>
+    <section id="placements" className="scroll-mt-16 py-16" ref={ref}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -25,7 +25,7 @@ export function PlacementsSection({
           transition={{ duration: 0.6 }}
         >
           <div className="text-center mb-12">
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold mb-8">
+            <h2 className="font-heading text-3xl sm:text-4xl mb-8">
               Placements
             </h2>
 

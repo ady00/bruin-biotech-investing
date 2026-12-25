@@ -1,15 +1,6 @@
-import type { Metadata } from 'next';
-import { getAllPitches } from '@/lib/data/pitches';
-import { PitchesSection } from '@/components/our-work/PitchesSection';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = {
-  title: 'Investment Portfolio | Bruin Biotech Investing',
-};
-
+// The portfolio now lives on the Work page; this keeps old links working
 export default function PitchesPage() {
-  return (
-    <main className="pt-24 pb-16">
-      <PitchesSection pitches={getAllPitches()} />
-    </main>
-  );
+  redirect('/our-work#portfolio');
 }

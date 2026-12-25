@@ -156,7 +156,7 @@ const SECTIONS: Section[] = [
       { key: 'pdfUrl', label: 'Pitch PDF', type: 'file', dir: 'pitches', accept: 'application/pdf' },
     ],
     body: 'Summary (1-2 sentences)',
-    hint: 'Shown on the Investment Portfolio page (/our-work/pitches), newest first.',
+    hint: 'Shown on the Work page (/our-work), newest first.',
   },
 ];
 

@@ -13,12 +13,12 @@ export function WhatToExpectSection() {
           transition={{ duration: 0.6 }}
           className="max-w-3xl mx-auto"
         >
-          <h2 className="font-heading text-3xl sm:text-4xl font-bold mb-6 text-center">
+          <h2 className="font-heading text-3xl sm:text-4xl mb-6 text-center">
             What to Expect
           </h2>
 
           <div className="bg-[var(--surface)] rounded-2xl border border-[var(--border)] p-8">
-            <h3 className="font-heading font-semibold text-xl mb-4">
+            <h3 className="font-heading text-xl mb-4">
               Final Round Interview
             </h3>
             <p className="text-[var(--muted)] leading-relaxed mb-4">

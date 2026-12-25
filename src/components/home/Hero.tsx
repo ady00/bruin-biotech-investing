@@ -1,99 +1,108 @@
 'use client';
 
-import { motion, Variants } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useInView, useScroll, useSpring, useTransform, Variants } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
-// Dynamically import DNAHelix to avoid SSR issues with Three.js
-const DNAHelix = dynamic(
-  () => import('./DNAHelix').then((mod) => mod.DNAHelix),
-  {
-    ssr: false,
-    loading: () => null,
-  }
-);
+// A separate download, so the 3D library never holds up the text. Leave `ssr` on: that is what
+// lists the file in the page, so phones fetch it right away instead of after everything else.
+const DNAEntrance = dynamic(() => import('./DNAEntrance').then((mod) => mod.DNAEntrance));
 
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.2,
-    },
-  },
+const container: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.14, delayChildren: 0.1 } },
+};
+const item: Variants = {
+  hidden: { opacity: 0, y: 18 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.2, 0.7, 0.2, 1] } },
 };
 
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5 },
-  },
-};
+// 0 before `from`, 1 after `to`, linear in between
+const ramp = (v: number, from: number, to: number) => Math.min(1, Math.max(0, (v - from) / (to - from)));
 
-export function Hero() {
+const quietLink =
+  'underline decoration-[var(--border)] decoration-1 underline-offset-4 transition-colors hover:decoration-[#C00000] focus-visible:decoration-[#C00000]';
+
+export function Hero({ isRecruitingOpen }: { isRecruitingOpen: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  const active = useInView(ref);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+
+  // iPhones report the scroll position only about 8 times a second while the address bar slides
+  // away. Gliding toward each report, without overshooting, hides the steps in between.
+  const progress = useSpring(scrollYProgress, { stiffness: 130, damping: 23, mass: 1, restDelta: 0.0002 });
+
+  // Function form on purpose: the [in], [out] form gets handed to a native scroll
+  // timeline that ignores this section's own start and end.
+  const coverOpacity = useTransform(progress, (v) => 1 - ramp(v, 0.02, 0.2));
+  const coverY = useTransform(progress, (v) => -50 * ramp(v, 0.02, 0.2));
+  const coverVisibility = useTransform(progress, (v) => (v > 0.2 ? 'hidden' : 'visible'));
+  const missionOpacity = useTransform(progress, (v) => ramp(v, 0.62, 0.78));
+  const missionScale = useTransform(progress, (v) => 0.92 + 0.08 * ramp(v, 0.62, 0.88));
+
+  // While applications are closed, lead with the work instead of a dead end
+  const join = { href: '/recruitment', label: isRecruitingOpen ? 'Apply now' : 'Join us' };
+  const work = { href: '/our-work', label: 'See our work' };
+  const [primary, secondary] = isRecruitingOpen ? [join, work] : [work, join];
+
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden">
-      {/* DNA Helix - Full height with fade overlay */}
-      <div className="absolute right-0 top-20 bottom-0 w-full md:w-1/2 lg:w-2/5">
-        {/* Top fade */}
-        <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-[var(--background)] to-transparent z-10 pointer-events-none" />
-        {/* Bottom fade */}
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[var(--background)] to-transparent z-10 pointer-events-none" />
-        {/* Left fade - wider on mobile for smooth blend with content */}
-        <div className="absolute top-0 bottom-0 left-0 w-1/2 md:w-32 bg-gradient-to-r from-[var(--background)] via-[var(--background)]/80 to-transparent z-10 pointer-events-none" />
-        {/* Right fade on mobile */}
-        <div className="absolute top-0 bottom-0 right-0 w-16 md:w-0 bg-gradient-to-l from-[var(--background)] to-transparent z-10 pointer-events-none" />
-        {/* Mobile overlay to reduce intensity */}
-        <div className="absolute inset-0 bg-[var(--background)]/30 md:bg-transparent z-[5] pointer-events-none" />
-        <DNAHelix />
-      </div>
-
-      {/* Content */}
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-20">
-        <div className="max-w-2xl">
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            {/* Main Heading */}
-            <motion.h1
-              variants={itemVariants}
-              className="font-heading text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-bold tracking-tight mb-6"
-            >
-              <span className="gradient-text">Bruin Biotech</span>
-              <br />
-              <span>Investing</span>
-            </motion.h1>
-
-            {/* Subheading */}
-            <motion.p
-              variants={itemVariants}
-              className="text-xl sm:text-2xl text-(--muted) max-w-xl mb-10"
-            >
-              UCLA's premier healthcare investment organization.
-            </motion.p>
-
-            {/* CTA Buttons */}
-            <motion.div
-              variants={itemVariants}
-              className="flex flex-col sm:flex-row items-start gap-4"
-            >
-              <Link
-                href="/recruitment"
-                className="group inline-flex items-center justify-center px-8 py-4 rounded-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] text-white font-semibold text-lg transition-all hover:opacity-90 hover:scale-105 shadow-lg shadow-[var(--color-primary)]/20"
-              >
-                Join Us
-                <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Link>
-
-            </motion.div>
-          </motion.div>
+    // The extra height is the scroll distance for the fly-through.
+    // On phones the browser toolbar comes and goes: the picture fills the tallest view (lvh),
+    // while the text stays inside the shortest one (svh) so the toolbar never covers it.
+    <section ref={ref} className="relative h-[280lvh] motion-reduce:h-auto">
+      <div className="sticky top-0 h-lvh min-h-[340px] overflow-hidden">
+        <div className="absolute inset-0" aria-hidden="true">
+          <DNAEntrance progress={progress} active={active} />
         </div>
+        {/* Keeps the menu readable */}
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[var(--background)] to-transparent pointer-events-none" />
+
+        {/* Revealed between the strands */}
+        <motion.p
+          style={{ opacity: missionOpacity, scale: missionScale }}
+          className="absolute inset-x-0 top-0 h-svh flex items-center justify-center px-8 text-center font-heading text-3xl sm:text-4xl lg:text-5xl leading-tight pointer-events-none motion-reduce:hidden"
+        >
+          <span className="max-w-[17ch] text-balance">Investing in the future of life science</span>
+        </motion.p>
+
+        <motion.div
+          style={{ opacity: coverOpacity, y: coverY, visibility: coverVisibility }}
+          // With animations off there is no scroll distance, so the cover must never fade
+          className="absolute inset-x-0 top-0 h-svh min-h-[340px] motion-reduce:opacity-100! motion-reduce:visible! motion-reduce:transform-none!"
+        >
+          <motion.div variants={container} initial="hidden" animate="visible" className="h-full flex flex-col">
+            <div className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 md:pt-28 pb-10 md:pb-14 [@media(max-height:500px)]:pt-20 [@media(max-height:500px)]:pb-6 flex flex-col justify-between">
+              <motion.h1
+                variants={item}
+                className="font-heading font-normal leading-[1] tracking-[-0.025em] text-[clamp(2.9rem,min(8.4vw,15.5svh),8.25rem)] [@media(max-height:500px)]:text-[2.6rem]"
+              >
+                Bruin Biotech
+                <br />
+                Investing
+              </motion.h1>
+
+              <motion.div variants={item} className="md:self-end md:w-[24rem] lg:w-[29rem]">
+                <p className="font-heading text-2xl sm:text-3xl lg:text-[2.1rem] leading-[1.2] mb-6 [@media(max-height:500px)]:text-xl [@media(max-height:500px)]:mb-4 text-balance">
+                  UCLA&apos;s premier healthcare investment organization
+                </p>
+                <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
+                  <Link
+                    href={primary.href}
+                    className="group inline-flex items-center gap-2 rounded-full bg-[#B00010] px-6 py-3 font-semibold text-white transition-colors hover:bg-[#8C000D]"
+                  >
+                    {primary.label}
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                  <Link href={secondary.href} className={`font-semibold ${quietLink}`}>
+                    {secondary.label}
+                  </Link>
+                </div>
+              </motion.div>
+            </div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );
