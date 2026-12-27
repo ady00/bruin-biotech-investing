@@ -3,9 +3,9 @@
 /* Custom theme configuration */
 @theme inline {
   /* Colors - Red/Rose theme */
-  --color-primary: #E11D48;
+  --color-primary: #B00010;
   --color-primary-light: #FB7185;
-  --color-secondary: #F97316;
+  --color-secondary: #B00010;
   --color-secondary-light: #FDBA74;
 
   /* Fonts */
@@ -16,36 +16,15 @@
   --breakpoint-xs: 475px;
 }
 
-/* Light mode (default) */
+/* The site is light only: this also stops phones from darkening it themselves */
 :root {
+  color-scheme: only light;
   --background: #FAFAFA;
   --foreground: #0F0F0F;
   --surface: #FFFFFF;
   --surface-hover: #F4F4F5;
   --muted: #52525B;
   --border: #E4E4E7;
-}
-
-/* Dark mode */
-.dark {
-  --background: #0F0F0F;
-  --foreground: #FFFFFF;
-  --surface: #1A1A1A;
-  --surface-hover: #262626;
-  --muted: #A1A1AA;
-  --border: #27272A;
-}
-
-/* System preference fallback */
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --background: #0F0F0F;
-    --foreground: #FFFFFF;
-    --surface: #1A1A1A;
-    --surface-hover: #262626;
-    --muted: #A1A1AA;
-    --border: #27272A;
-  }
 }
 
 body {
@@ -106,4 +85,53 @@ html {
 .hero-content {
   position: relative;
   z-index: 10;
+}
+
+/* Slow strip of member placements. Two identical rows, so the loop has no visible seam. */
+.logo-strip {
+  display: flex;
+  width: max-content;
+  animation: logo-strip 60s linear infinite;
+}
+.logo-strip:hover {
+  animation-play-state: paused;
+}
+.logo-row {
+  display: flex;
+  align-items: center;
+  gap: 4.5rem;
+  padding-right: 4.5rem;
+}
+.logo-gray {
+  opacity: 0.42;
+}
+@keyframes logo-strip {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 767px) {
+  .logo-strip {
+    animation-duration: 45s;
+  }
+  .logo-row {
+    gap: 3rem;
+    padding-right: 3rem;
+  }
+}
+/* Animations turned off: show every logo in a still grid */
+@media (prefers-reduced-motion: reduce) {
+  .logo-strip {
+    animation: none;
+    width: auto;
+  }
+  .logo-row {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 1rem;
+    row-gap: 2.5rem;
+  }
+  .logo-row-copy {
+    display: none;
+  }
 }

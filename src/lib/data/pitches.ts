@@ -11,6 +11,18 @@ export interface StockPitch {
   author: string;
   summary: string;
   pdfUrl: string;
+  // Optional details from the memo. With price and scenarios, the Work page draws the chart.
+  analysts?: string;
+  focus?: string;
+  price?: number; // share price in the memo
+  target?: number;
+  scenarios: Scenario[];
+}
+
+export interface Scenario {
+  name: string;
+  probability: number; // percent
+  price: number; // dollars, 12 months out
 }
 
 const pitchesDirectory = path.join(process.cwd(), 'content/pitches');
@@ -38,6 +50,11 @@ export function getAllPitches(): StockPitch[] {
         author: data.author || '',
         summary: content.trim(),
         pdfUrl: data.pdfUrl || '',
+        analysts: data.analysts || undefined,
+        focus: data.focus || undefined,
+        price: Number(data.price) || undefined,
+        target: Number(data.target) || undefined,
+        scenarios: Array.isArray(data.scenarios) ? data.scenarios : [],
       };
     });
 

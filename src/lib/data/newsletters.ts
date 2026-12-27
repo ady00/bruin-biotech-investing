@@ -6,6 +6,7 @@ export interface Newsletter {
   title: string;
   date: string; // YYYY-MM
   pdfUrl: string;
+  headline?: string; // the issue's top story
 }
 
 const newslettersDirectory = path.join(process.cwd(), 'content/newsletters');
@@ -26,6 +27,7 @@ export function getNewsletters(): Newsletter[] {
         title: data.title || '',
         date: String(data.date || ''),
         pdfUrl: data.pdfUrl || '',
+        headline: data.headline || undefined,
       };
     });
 
